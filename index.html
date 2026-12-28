@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HT">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Helvetica,Arial,sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3EHT%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>HT Study Tracker</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#ffffff; --text:#111318; --muted:#6b7080; --line:#e3e5ea; --soft:#f0f2f5; --accent:#2f5bea; --accent-fg:#ffffff; --ok:#1f9d55; --miss:#c2410c; color-scheme:light; }
+  [data-theme="dark"] { --bg:#0e1014; --card:#171a21; --text:#eef0f4; --muted:#9aa1ae; --line:#262b35; --soft:#1d2129; --accent:#6b8cff; --accent-fg:#0b1020; --ok:#34c77b; --miss:#ff8a5c; color-scheme:dark; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-size:15px; line-height:1.4; }
+  button, input, select { font:inherit; color:inherit; }
+  #splash { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:100; }
+  #splash.hide { display:none; }
+  #splash span { width:64px; height:64px; border-radius:14px; background:var(--text); color:var(--bg); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700; letter-spacing:-.5px; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px; }
+  .hwrap { max-width:600px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .mark { width:32px; height:32px; border-radius:8px; background:var(--text); color:var(--bg); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; }
+  .brand h1 { font-size:16px; margin:0; font-weight:600; }
+  .brand small { color:var(--muted); font-size:12px; display:block; }
+  main { max-width:600px; margin:0 auto; padding:16px 16px 110px; }
+  h3 { font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600; margin:22px 2px 8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:8px; }
+  .list { padding:6px 14px; }
+  .list .row { padding:10px 0; border-bottom:1px solid var(--line); }
+  .list .row:last-child { border-bottom:none; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .row2 { display:flex; gap:8px; align-items:center; }
+  .row2.top { margin-top:8px; }
+  .muted { color:var(--muted); }
+  .small { font-size:12px; }
+  .dim { color:var(--muted); text-decoration:line-through; }
+  .empty { color:var(--muted); font-size:14px; padding:12px 0; }
+  .status { margin:12px 0 10px; font-weight:500; }
+  .stats3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stats3 small { display:block; color:var(--muted); font-size:12px; }
+  .stats3 b { font-size:24px; font-weight:700; }
+  .stats3 span { color:var(--muted); font-size:12px; margin-left:4px; }
+  .bar { height:6px; background:var(--soft); border-radius:3px; overflow:hidden; margin-top:12px; }
+  .bar > div { height:100%; background:var(--accent); }
+  .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); font-size:14px; cursor:pointer; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .btn.solid { background:var(--accent); border-color:var(--accent); color:var(--accent-fg); font-weight:600; }
+  .btn.danger { color:var(--miss); }
+  .btn.full { width:100%; }
+  .link { background:none; border:none; padding:0; color:var(--accent); cursor:pointer; font-size:13px; }
+  .link.danger { color:var(--miss); }
+  .field { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); font-size:15px; margin-bottom:8px; }
+  .label { display:block; font-size:12px; color:var(--muted); margin:6px 0 4px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 8px; }
+  .chip { min-width:44px; padding:7px 0; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:13px; cursor:pointer; text-align:center; }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:var(--accent-fg); font-weight:600; }
+  .chip.off { color:var(--miss); text-decoration:line-through; }
+  .trow { display:flex; align-items:center; gap:12px; width:100%; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--card); text-align:left; cursor:pointer; margin-bottom:6px; }
+  .trow .box { width:22px; height:22px; border-radius:6px; border:1.5px solid var(--muted); display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+  .trow .tname { flex:1; font-weight:500; }
+  .trow .tstate { font-size:12px; color:var(--muted); }
+  .trow.done { border-color:var(--ok); }
+  .trow.done .box { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .trow.done .tstate { color:var(--ok); }
+  .item { border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:10px; }
+  .item .row { margin-top:4px; }
+  .seg { display:flex; gap:8px; }
+  .seg .btn { flex:1; }
+  .clock { font-size:48px; font-weight:600; text-align:center; margin:12px 0 4px; font-variant-numeric:tabular-nums; letter-spacing:1px; }
+  .phase { text-align:center; color:var(--muted); font-size:13px; }
+  .timer .row2 { justify-content:center; }
+  .timer .row2 .btn { min-width:130px; }
+  .table-wrap { overflow-x:auto; }
+  table.wk { width:100%; border-collapse:collapse; font-size:13px; }
+  table.wk th, table.wk td { text-align:center; padding:9px 4px; border-bottom:1px solid var(--line); }
+  table.wk th small { display:block; font-weight:400; color:var(--muted); font-size:11px; }
+  table.wk th.hl { color:var(--accent); }
+  table.wk td.tn, table.wk th.tn { text-align:left; min-width:110px; font-weight:500; }
+  table.wk td.ok { color:var(--ok); font-weight:700; }
+  table.wk td.miss { color:var(--miss); font-weight:700; }
+  table.wk td.pend { color:var(--muted); }
+  table.wk td.na { color:var(--line); }
+  table.wk td.frz { color:var(--accent); }
+  .nav-week { display:flex; gap:8px; margin-bottom:6px; }
+  .nav-week .btn { flex:1; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .kpi { border:1px solid var(--line); border-radius:8px; padding:12px; background:var(--card); }
+  .kpi small { color:var(--muted); font-size:12px; display:block; }
+  .kpi b { font-size:20px; }
+  .warn { color:var(--miss); font-size:13px; margin-top:8px; }
+  .crow { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .crow:last-child { border-bottom:none; }
+  .crow > span { flex:1; }
+  .chk { width:22px; height:22px; border-radius:6px; border:1.5px solid var(--muted); background:none; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; padding:0; flex-shrink:0; }
+  .chk.on { background:var(--ok); border-color:var(--ok); color:#fff; }
+  svg text { font-family:inherit; }
+  nav.tabbar { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px); display:flex; justify-content:space-around; z-index:6; }
+  nav.tabbar button { flex:1; max-width:140px; background:none; border:none; padding:8px 4px; color:var(--muted); font-size:12px; cursor:pointer; border-radius:8px; }
+  nav.tabbar button.on { color:var(--accent); font-weight:600; background:var(--soft); }
+  .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 78px); transform:translateX(-50%); background:var(--text); color:var(--bg); padding:9px 14px; border-radius:8px; font-size:13px; display:none; z-index:30; max-width:90%; text-align:center; }
+  .toast.show { display:block; }
+  #printArea { display:none; }
+  @media print {
+    body > *:not(#printArea) { display:none !important; }
+    #printArea { display:block; position:absolute; left:0; top:0; width:100%; padding:24px; color:#000; background:#fff; font-size:12pt; }
+    #printArea table { width:100%; border-collapse:collapse; margin:8px 0; }
+    #printArea th, #printArea td { border-bottom:1px solid #ccc; padding:6px; text-align:left; }
+    #printArea h2 { margin:0 0 4px; font-size:18pt; }
+    #printArea h4 { margin:18px 0 6px; font-size:12pt; text-transform:uppercase; letter-spacing:.05em; }
+  }
+</style>
+</head>
+<body>
+
+<div id="splash"><span>HT</span></div>
+
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="mark">HT</div>
+      <div><h1>HT Study Tracker</h1><small id="hdrSub"></small></div>
+    </div>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabbar">
+  <button data-tab="today">Today</button>
+  <button data-tab="week">Week</button>
+  <button data-tab="timer">Timer</button>
+  <button data-tab="progress">Progress</button>
+  <button data-tab="settings">Settings</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ============ constants & storage ============ */
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DEFAULT_SUBJECTS = ['Physics','Chemistry','Maths','Biology','English'];
+const mem = {};
+function rd(k, def){
+  if (k in mem) return mem[k];
+  try { const v = localStorage.getItem('ht.'+k); if (v !== null) return JSON.parse(v); } catch(e){}
+  return def;
+}
+function wr(k, v){ mem[k] = v; try { localStorage.setItem('ht.'+k, JSON.stringify(v)); } catch(e){} }
+
+const SETTINGS_DEFAULT = { theme:'light', target:360, exam:'', focus:25, brk:5, remindOn:false, remindAt:'20:00' };
+const TIMER_DEFAULT    = { mode:'stop', subject:'', running:false, startedAt:0, elapsed:0, phase:'focus', endAt:0, remaining:0 };
+
+let tasks    = rd('tasks', []);
+let subjects = rd('subjects', DEFAULT_SUBJECTS.slice());
+let settings = Object.assign({}, SETTINGS_DEFAULT, rd('settings', {}));
+let days     = rd('days', {});        // { 'YYYY-MM-DD': { taskId: true } }
+let sessions = rd('sessions', []);    // [{ id, date, subject, seconds, at, pomo }]
+let timer    = Object.assign({}, TIMER_DEFAULT, rd('timer', {}));
+let start    = rd('start', null);
+let freezes  = rd('freezes', {});     // { 'YYYY-MM-DD': true }
+let mocks    = rd('mocks', []);       // [{ id, subject, name, score, max, date }]
+let syllabus = rd('syllabus', {});    // { subject: [{ id, name, done }] }
+
+let tab = 'today';
+let weekOffset = 0;
+let newDays = [];
+let chartSubj = '';
+
+/* ============ dates & helpers ============ */
+function pad(n){ return n < 10 ? '0'+n : ''+n; }
+function dkey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function kdate(k){ const p=k.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function sod(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function addD(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function wIdx(d){ return (d.getDay()+6)%7; }
+function mondayOf(d){ return addD(sod(d), -wIdx(d)); }
+function sameDay(a,b){ return a.getTime()===b.getTime(); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(){ return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function fmtLong(d){ return d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}); }
+function fmtShort(d){ return d.toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
+function fmtHM(secs){ const h=Math.floor(secs/3600), m=Math.floor((secs%3600)/60); return h ? h+'h '+m+'m' : m+'m'; }
+function fmtHMS(ms){ const s=Math.floor(ms/1000); return pad(Math.floor(s/3600))+':'+pad(Math.floor((s%3600)/60))+':'+pad(s%60); }
+function plural(n,w){ return n+' '+w+(n===1?'':'s'); }
+function weekDays(mon){ return [0,1,2,3,4,5,6].map(i=>addD(mon,i)); }
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function notify(msg){
+  toast(msg);
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('HT Study Tracker', { body: msg }); } catch(e){}
+}
+
+/* ============ tasks, freezes & streaks ============ */
+function tasksOn(d){ const i=wIdx(d); return tasks.filter(t=>!t.days.length || t.days.includes(i)); }
+function recOf(d){ return days[dkey(d)] || {}; }
+function doneCount(d){ const r=recOf(d); return tasksOn(d).filter(t=>!!r[t.id]).length; }
+// A day is strict when it has scheduled tasks and every one is done.
+function isStrict(d){ const l=tasksOn(d); if(!l.length) return false; const r=recOf(d); return l.every(t=>!!r[t.id]); }
+function isFrozen(d){ return !!freezes[dkey(d)]; }
+function weekFreezeKeys(mon){
+  const a=dkey(mon), b=dkey(addD(mon,6));
+  return Object.keys(freezes).filter(k=>k>=a && k<=b).sort();
+}
+function ensureStart(){ if(!start){ start=dkey(sod(new Date())); wr('start', start); } }
+
+// Walks every tracked day up to today.
+// Frozen days and days with no scheduled tasks are skipped, so they neither count nor break a streak.
+function analyze(today){
+  const runs=[], breaks=[];
+  let cur=null;
+  if(start){
+    for(let d=kdate(start); d<=today; d=addD(d,1)){
+      if(isFrozen(d)) continue;
+      if(!tasksOn(d).length) continue;
+      if(isStrict(d)){
+        if(!cur) cur={from:dkey(d), to:dkey(d), len:0};
+        cur.len++; cur.to=dkey(d);
+      } else if(d.getTime() < today.getTime()){
+        if(cur){ runs.push(cur); breaks.push({date:dkey(d), len:cur.len}); cur=null; }
+      }
+    }
+  }
+  if(cur) runs.push(cur);
+  const best = runs.reduce((m,r)=>Math.max(m,r.len),0);
+  return { cur: cur ? cur.len : 0, best, runs, breaks };
+}
+
+function studySecs(a,b){ return sessions.filter(s=>s.date>=a && s.date<=b).reduce((t,s)=>t+s.seconds,0); }
+function studyBySubject(a,b){
+  const m={};
+  sessions.filter(s=>s.date>=a && s.date<=b).forEach(s=>{ m[s.subject]=(m[s.subject]||0)+s.seconds; });
+  return m;
+}
+function strikesIn(days7, today){
+  let n=0;
+  days7.forEach(d=>{
+    if(d.getTime()>=today.getTime()) return;
+    if(isFrozen(d)) return;
+    tasksOn(d).forEach(t=>{ if(!recOf(d)[t.id]) n++; });
+  });
+  return n;
+}
+
+/* ============ timer ============ */
+function timerMs(){
+  if(timer.mode==='pomo'){
+    if(timer.running) return Math.max(0, timer.endAt-Date.now());
+    return timer.remaining || settings.focus*60000;
+  }
+  return timer.elapsed + (timer.running ? Date.now()-timer.startedAt : 0);
+}
+function logSession(secs, pomo){
+  const t=sod(new Date());
+  sessions.push({ id:uid(), date:dkey(t), subject: timer.subject || subjects[0] || 'General',
+    seconds: secs, at: new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}), pomo: !!pomo });
+  wr('sessions', sessions);
+}
+// Pomodoro: when a focus block ends it is logged automatically, then the break starts (and back again).
+function pomoCheck(){
+  if(timer.mode!=='pomo' || !timer.running) return false;
+  let changed=false, guard=0;
+  while(Date.now() >= timer.endAt && guard++ < 50){
+    if(timer.phase==='focus'){
+      logSession(settings.focus*60, true);
+      timer.phase='break';
+      timer.endAt += settings.brk*60000;
+      notify('Focus block logged. Take a '+settings.brk+' minute break.');
+    } else {
+      timer.phase='focus';
+      timer.endAt += settings.focus*60000;
+      notify('Break over. Start the next focus block.');
+    }
+    changed=true;
+  }
+  if(changed) wr('timer', timer);
+  return changed;
+}
+
+/* ============ reminder ============ */
+function checkReminder(){
+  if(!settings.remindOn) return;
+  const now=new Date();
+  const hm=pad(now.getHours())+':'+pad(now.getMinutes());
+  const k=dkey(now);
+  if(hm>=settings.remindAt && rd('lastRemind','')!==k){
+    wr('lastRemind', k);
+    const t=sod(now);
+    const left=tasksOn(t).filter(x=>!recOf(t)[x.id]).length;
+    notify(left ? 'Time to study. '+plural(left,'task')+' left today.' : 'Time to study. Keep the streak going.');
+  }
+}
+
+/* ============ views ============ */
+function taskRow(t, done){
+  return '<button class="trow '+(done?'done':'')+'" data-act="tick" data-id="'+t.id+'">'+
+    '<span class="box">'+(done?'✓':'')+'</span>'+
+    '<span class="tname">'+esc(t.name)+'</span>'+
+    '<span class="tstate">'+(done?'Done':'Mark done')+'</span></button>';
+}
+
+function freezeCard(t){
+  const mon=mondayOf(t);
+  const used=weekFreezeKeys(mon);
+  const opts=weekDays(mon).filter(d=>d.getTime()>=t.getTime());
+  let body='';
+  if(used.length===0){
+    body='<div class="row2"><select class="field" id="frzDay" style="margin:0">'+
+      opts.map(d=>'<option value="'+dkey(d)+'">'+DAYS[wIdx(d)]+' '+fmtShort(d)+(sameDay(d,t)?' (today)':'')+'</option>').join('')+
+      '</select><button class="btn solid" data-act="useFreeze">Use freeze</button></div>';
+  } else {
+    body='<div class="row"><span>Planned for '+used.map(k=>fmtShort(kdate(k))).join(', ')+'</span>'+
+      used.filter(k=>kdate(k).getTime()>t.getTime()).map(k=>'<button class="link danger" data-act="cancelFreeze" data-k="'+k+'">Cancel</button>').join('')+'</div>';
+  }
+  return '<h3>Streak freeze</h3><section class="card">'+
+    '<div class="row"><b>'+(used.length?'Used this week':'1 available this week')+'</b></div>'+
+    '<p class="muted small" style="margin:6px 0 10px">Plan one rest day per week. It keeps your streak without counting as a break.</p>'+
+    body+'</section>';
+}
+
+function viewToday(){
+  const t=sod(new Date());
+  const A=analyze(t);
+  const list=tasksOn(t), r=recOf(t);
+  const done=list.filter(x=>!!r[x.id]).length;
+  const yKey=dkey(addD(t,-1));
+  const lastBreak=A.breaks[A.breaks.length-1];
+  let status;
+  if(!tasks.length) status='Add your tasks in Settings to begin.';
+  else if(done===list.length && list.length) status='All tasks complete. Your streak continues.';
+  else if(isFrozen(t)) status='Rest day. Your streak is protected by a freeze.';
+  else if(!list.length) status='No tasks are scheduled today.';
+  else if(lastBreak && lastBreak.date===yKey) status='Your streak broke yesterday. Start a new one today.';
+  else status=(list.length-done)+' task'+(list.length-done===1?'':'s')+' left today.';
+  const pct = list.length ? Math.round(done/list.length*100) : 0;
+
+  const tKey=dkey(t);
+  const secs=studySecs(tKey,tKey);
+  const target=settings.target*60;
+  const sp = target ? Math.min(100, Math.round(secs/target*100)) : 0;
+  let examLine='';
+  if(settings.exam){
+    const n=Math.round((kdate(settings.exam)-t)/86400000);
+    examLine = n>0 ? plural(n,'day')+' until your exam' : n===0 ? 'Exam today' : 'Exam date has passed';
+  }
+  document.getElementById('hdrSub').textContent = fmtLong(t);
+
+  return '<h3>Summary</h3>'+
+  '<section class="card">'+
+    '<div class="stats3">'+
+      '<div><small>Strict streak</small><b>'+A.cur+'</b><span>'+(A.cur===1?'day':'days')+'</span></div>'+
+      '<div><small>Best streak</small><b>'+A.best+'</b><span>'+(A.best===1?'day':'days')+'</span></div>'+
+      '<div><small>Done today</small><b>'+done+'/'+list.length+'</b></div>'+
+    '</div>'+
+    '<p class="status">'+esc(status)+'</p>'+
+    '<div class="bar"><div style="width:'+pct+'%"></div></div>'+
+  '</section>'+
+  '<h3>Tasks</h3>'+
+  '<section>'+ (list.length ? list.map(x=>taskRow(x,!!r[x.id])).join('') : '<div class="card empty">Nothing scheduled today.</div>') + '</section>'+
+  '<h3>Study</h3>'+
+  '<section class="card">'+
+    '<div class="row"><b>'+fmtHM(secs)+'</b><span class="muted small">of '+fmtHM(target)+' target</span></div>'+
+    '<div class="bar"><div style="width:'+sp+'%"></div></div>'+
+    (examLine ? '<div class="muted small" style="margin-top:10px">'+examLine+'</div>' : '')+
+    '<button class="btn solid full" data-tab="timer" style="margin-top:12px">Open study timer</button>'+
+  '</section>'+
+  freezeCard(t);
+}
+
+function viewWeek(){
+  const today=sod(new Date());
+  const mon=addD(mondayOf(today), weekOffset*7);
+  const cols=weekDays(mon);
+  const wkFrom=dkey(cols[0]), wkTo=dkey(cols[6]);
+  const A=analyze(today);
+
+  const head='<tr><th class="tn">Task</th>'+cols.map((d,i)=>'<th class="'+(sameDay(d,today)?'hl':'')+'">'+DAYS[i]+'<small>'+d.getDate()+'</small></th>').join('')+'</tr>';
+  const body = tasks.length ? tasks.map(x=>'<tr><td class="tn">'+esc(x.name)+'</td>'+cols.map(d=>{
+      if(!tasksOn(d).some(y=>y.id===x.id)) return '<td class="na">–</td>';
+      if(!!recOf(d)[x.id]) return '<td class="ok">✓</td>';
+      if(isFrozen(d)) return '<td class="frz">❄</td>';
+      if(d.getTime()<today.getTime()) return '<td class="miss">✕</td>';
+      return '<td class="pend">·</td>';
+    }).join('')+'</tr>').join('')
+    : '<tr><td colspan="8" class="empty">No tasks yet.</td></tr>';
+
+  let sched=0, doneN=0, strictDays=0;
+  cols.forEach(d=>{
+    if(d.getTime()>today.getTime()) return;
+    sched+=tasksOn(d).length; doneN+=doneCount(d);
+    if(!isFrozen(d) && isStrict(d)) strictDays++;
+  });
+  const pct = sched ? Math.round(doneN/sched*100) : 0;
+  const weekStudy = studySecs(wkFrom, wkTo);
+  const bySub = studyBySubject(wkFrom, wkTo);
+  const weekBreaks = A.breaks.filter(b=>b.date>=wkFrom && b.date<=wkTo).length;
+  const frozenN = weekFreezeKeys(mon).length;
+  const strikes = strikesIn(cols, today);
+
+  const runsHtml = A.runs.slice().reverse().slice(0,8).map(r=>
+    '<div class="row"><span>'+fmtShort(kdate(r.from))+' – '+fmtShort(kdate(r.to))+'</span><b>'+plural(r.len,'day')+'</b></div>').join('') || '<div class="empty">No strict streaks yet.</div>';
+  const breaksHtml = A.breaks.slice().reverse().slice(0,8).map(b=>
+    '<div class="row"><span>Broke on '+fmtShort(kdate(b.date))+'</span><span class="muted">after '+plural(b.len,'day')+'</span></div>').join('') || '<div class="empty">No breaks recorded.</div>';
+  const subHtml = Object.keys(bySub).length ? Object.entries(bySub).map(([s,v])=>'<div class="row"><span>'+esc(s)+'</span><b>'+fmtHM(v)+'</b></div>').join('') : '<div class="empty">No study logged this week.</div>';
+  const lastBreak=A.breaks[A.breaks.length-1];
+  const yKey=dkey(addD(today,-1));
+
+  return '<h3>Week</h3>'+
+  '<div class="nav-week"><button class="btn" data-act="wk" data-d="-1">&larr; Previous</button><button class="btn" data-act="wk" data-d="0">This week</button><button class="btn" data-act="wk" data-d="1">Next &rarr;</button></div>'+
+  '<div class="muted small" style="text-align:center;margin-bottom:8px">'+fmtShort(cols[0])+' – '+fmtShort(cols[6])+'</div>'+
+  '<section class="card table-wrap" style="padding:6px 8px"><table class="wk">'+head+body+'</table></section>'+
+  '<h3>Progress this week</h3>'+
+  '<section class="kpis">'+
+    '<div class="kpi"><small>Tasks completed</small><b>'+doneN+' / '+sched+'</b><div class="muted small">'+pct+'%</div></div>'+
+    '<div class="kpi"><small>Strict days</small><b>'+strictDays+'</b></div>'+
+    '<div class="kpi"><small>Study time</small><b>'+fmtHM(weekStudy)+'</b></div>'+
+    '<div class="kpi"><small>Strikes / breaks</small><b>'+strikes+' / '+weekBreaks+'</b></div>'+
+  '</section>'+
+  '<h3>Study by subject</h3><section class="card list">'+subHtml+'</section>'+
+  '<h3>Streak history</h3><section class="card list">'+runsHtml+'</section>'+
+  '<h3>Breaks</h3><section class="card list">'+breaksHtml+
+    (lastBreak && lastBreak.date===yKey ? '<div class="warn">Your last streak ended yesterday.</div>' : '')+'</section>';
+}
+
+function viewTimer(){
+  const today=sod(new Date()), k=dkey(today);
+  const subj = (timer.subject && subjects.includes(timer.subject)) ? timer.subject : (subjects[0] || '');
+  const opts = subjects.length ? subjects.map(s=>'<option value="'+esc(s)+'" '+(s===subj?'selected':'')+'>'+esc(s)+'</option>').join('') : '<option value="">Add a subject in Settings</option>';
+  const ms=timerMs();
+  const idle = timer.mode==='stop' ? (ms===0) : (!timer.running && timer.phase==='focus' && ms===settings.focus*60000);
+  const todays=sessions.filter(s=>s.date===k);
+  const pomoCount=todays.filter(s=>s.pomo).length;
+  const bySub=studyBySubject(k,k);
+  const list=todays.slice().reverse().map(s=>
+    '<div class="row"><span>'+esc(s.subject)+' <span class="muted small">'+esc(s.at||'')+(s.pomo?' · Pomodoro':'')+'</span></span>'+
+    '<span><b>'+fmtHM(s.seconds)+'</b> &nbsp;<button class="link danger" data-act="delSess" data-id="'+s.id+'">Delete</button></span></div>').join('') || '<div class="empty">No sessions yet today.</div>';
+  const totals=Object.keys(bySub).length ? Object.entries(bySub).map(([s,v])=>'<div class="row"><span>'+esc(s)+'</span><b>'+fmtHM(v)+'</b></div>').join('') : '<div class="empty">Nothing logged today.</div>';
+  const locked = timer.running || (timer.mode==='stop' ? ms>0 : false);
+  let phaseText='';
+  if(timer.mode==='pomo') phaseText = (timer.phase==='focus' ? 'Focus' : 'Break')+' · '+settings.focus+' / '+settings.brk+' min · '+pomoCount+' blocks today';
+  else phaseText='Stopwatch';
+
+  return '<h3>Study timer</h3>'+
+  '<section class="card timer">'+
+    '<div class="seg" style="margin-bottom:12px">'+
+      '<button class="btn '+(timer.mode==='stop'?'solid':'')+'" data-act="tMode" data-v="stop" '+(locked?'disabled':'')+'>Stopwatch</button>'+
+      '<button class="btn '+(timer.mode==='pomo'?'solid':'')+'" data-act="tMode" data-v="pomo" '+(locked?'disabled':'')+'>Pomodoro</button>'+
+    '</div>'+
+    '<label class="label">Subject</label>'+
+    '<select class="field" data-chg="tSubj" '+(timer.running?'disabled':'')+'>'+opts+'</select>'+
+    '<div class="clock" id="clock">'+fmtHMS(ms)+'</div>'+
+    '<div class="phase">'+phaseText+'</div>'+
+    '<div class="row2" style="margin-top:12px">'+
+      '<button class="btn solid" data-act="tToggle">'+(timer.running?'Pause':(idle?'Start':'Resume'))+'</button>'+
+      '<button class="btn" data-act="tStop" '+(idle?'disabled':'')+'>'+(timer.mode==='pomo'?'Stop':'Stop &amp; save')+'</button>'+
+    '</div>'+
+    '<div class="muted small" style="text-align:center;margin-top:10px">'+
+      (timer.mode==='pomo' ? 'Each finished focus block is logged automatically. Breaks are not counted as study.' : 'Sessions under one minute are not saved.')+
+    '</div>'+
+  '</section>'+
+  '<h3>Today by subject</h3><section class="card list">'+totals+'</section>'+
+  '<h3>Today’s sessions</h3><section class="card list">'+list+'</section>';
+}
+
+function mockChart(subj){
+  const pts=mocks.filter(m=>m.subject===subj).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)
+    .map(m=>({pct:m.score/m.max*100, label:(m.name||'Mock')+' ('+m.date+')'}));
+  if(pts.length<2) return '<div class="empty">Add at least two mock tests for '+esc(subj)+' to see the graph.</div>';
+  const W=560, H=200, P=28;
+  const xs=i=>P+(W-2*P)*(pts.length===1?0.5:i/(pts.length-1));
+  const ys=p=>H-P-(H-2*P)*(p/100);
+  const grid=[0,25,50,75,100].map(v=>'<line x1="'+P+'" x2="'+(W-P)+'" y1="'+ys(v)+'" y2="'+ys(v)+'" stroke="var(--line)"/>'+
+    '<text x="'+(P-6)+'" y="'+(ys(v)+4)+'" font-size="10" text-anchor="end" fill="var(--muted)">'+v+'</text>').join('');
+  const line=pts.map((p,i)=>xs(i)+','+ys(p.pct)).join(' ');
+  const dots=pts.map((p,i)=>'<circle cx="'+xs(i)+'" cy="'+ys(p.pct)+'" r="4" fill="var(--accent)"><title>'+esc(p.label)+': '+Math.round(p.pct)+'%</title></circle>'+
+    '<text x="'+xs(i)+'" y="'+(ys(p.pct)-9)+'" font-size="11" text-anchor="middle" fill="var(--text)">'+Math.round(p.pct)+'%</text>').join('');
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Mock score graph for '+esc(subj)+'">'+grid+
+    '<polyline points="'+line+'" fill="none" stroke="var(--accent)" stroke-width="2"/>'+dots+'</svg>';
+}
+
+function syllabusHtml(){
+  if(!subjects.length) return '<div class="empty">Add subjects in Settings.</div>';
+  return subjects.map((s,i)=>{
+    const ch=syllabus[s]||[];
+    const n=ch.filter(c=>c.done).length;
+    const pct=ch.length?Math.round(n/ch.length*100):0;
+    return '<section class="card">'+
+      '<div class="row"><b>'+esc(s)+'</b><span class="muted small">'+n+' of '+ch.length+' chapters · '+pct+'%</span></div>'+
+      '<div class="bar"><div style="width:'+pct+'%"></div></div>'+
+      '<div style="margin-top:8px">'+ (ch.length ? ch.map(c=>
+        '<div class="crow"><button class="chk '+(c.done?'on':'')+'" data-act="chapTick" data-s="'+i+'" data-id="'+c.id+'">'+(c.done?'✓':'')+'</button>'+
+        '<span class="'+(c.done?'dim':'')+'">'+esc(c.name)+'</span>'+
+        '<button class="link danger" data-act="chapDel" data-s="'+i+'" data-id="'+c.id+'">Remove</button></div>').join('') : '<div class="empty" style="padding:4px 0">No chapters yet.</div>')+'</div>'+
+      '<div class="row2 top"><input class="field" id="ch'+i+'" placeholder="Add chapter" style="margin:0"><button class="btn" data-act="chapAdd" data-s="'+i+'">Add</button></div>'+
+    '</section>';
+  }).join('');
+}
+
+function viewProgress(){
+  if(!subjects.includes(chartSubj)) chartSubj = subjects[0] || '';
+  const selOpts = subjects.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
+  const chartOpts = subjects.map(s=>'<option value="'+esc(s)+'" '+(s===chartSubj?'selected':'')+'>'+esc(s)+'</option>').join('');
+  const mockList = mocks.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,20).map(m=>
+    '<div class="row"><span>'+esc(m.name||'Mock')+' <span class="muted small">'+esc(m.subject)+' · '+esc(m.date)+'</span></span>'+
+    '<span><b>'+Math.round(m.score/m.max*100)+'%</b> &nbsp;<button class="link danger" data-act="delMock" data-id="'+m.id+'">Delete</button></span></div>').join('') || '<div class="empty">No mock tests logged.</div>';
+
+  return '<h3>Mock tests</h3>'+
+  '<section class="card">'+
+    '<label class="label">Subject</label>'+
+    '<select class="field" id="mSubj">'+(selOpts || '<option value="">Add a subject in Settings</option>')+'</select>'+
+    '<input class="field" id="mName" placeholder="Test name, e.g. Unit test 2">'+
+    '<div class="row2"><input class="field" id="mScore" type="number" min="0" placeholder="Score" style="margin:0">'+
+      '<input class="field" id="mMax" type="number" min="1" value="100" placeholder="Out of" style="margin:0">'+
+      '<input class="field" id="mDate" type="date" value="'+dkey(sod(new Date()))+'" style="margin:0"></div>'+
+    '<button class="btn solid full" data-act="addMock" style="margin-top:10px">Add mock test</button>'+
+  '</section>'+
+  '<h3>Score graph</h3>'+
+  '<section class="card"><label class="label">Subject</label><select class="field" data-chg="chartSubj">'+chartOpts+'</select>'+
+    (chartSubj ? mockChart(chartSubj) : '<div class="empty">No subjects.</div>')+'</section>'+
+  '<h3>Recent mock tests</h3><section class="card list">'+mockList+'</section>'+
+  '<h3>Syllabus progress</h3>'+syllabusHtml()+
+  '<h3>Weekly report</h3>'+
+  '<section class="card"><p class="muted small" style="margin-top:0">Creates a report for the week shown on the Week tab. In the print window choose “Save as PDF”.</p>'+
+    '<button class="btn solid full" data-act="report">Export weekly report (PDF)</button></section>';
+}
+
+function viewSettings(){
+  const taskRows = tasks.length ? tasks.map(x=>
+    '<div class="item">'+
+      '<input class="field" value="'+esc(x.name)+'" data-chg="rename" data-id="'+x.id+'">'+
+      '<div class="chips">'+DAYS.map((d,i)=>{ const on=!x.days.length||x.days.includes(i); return '<button class="chip '+(on?'on':'off')+'" data-act="taskDay" data-id="'+x.id+'" data-i="'+i+'">'+d+'</button>'; }).join('')+'</div>'+
+      '<div class="row"><span class="muted small">'+(x.days.length ? 'Runs '+x.days.map(i=>DAYS[i]).join(', ') : 'Every day')+'</span>'+
+      '<button class="link danger" data-act="rmTask" data-id="'+x.id+'">Remove</button></div>'+
+    '</div>').join('') : '<div class="empty">No tasks yet.</div>';
+  const addChips = DAYS.map((d,i)=>'<button class="chip '+(newDays.includes(i)?'on':'')+'" data-act="newDay" data-i="'+i+'">'+d+'</button>').join('');
+  const subjRows = subjects.map((s,i)=>'<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>'+esc(s)+'</span><button class="link danger" data-act="rmSubj" data-i="'+i+'">Remove</button></div>').join('') || '<div class="empty">No subjects.</div>';
+
+  return '<h3>Tasks</h3>'+
+  '<section class="card">'+taskRows+'</section>'+
+  '<section class="card">'+
+    '<label class="label">New task</label>'+
+    '<input class="field" id="tName" placeholder="e.g. Gym">'+
+    '<div class="chips">'+addChips+'</div>'+
+    '<div class="muted small">No days selected means every day.</div>'+
+    '<button class="btn solid full" data-act="addTask" style="margin-top:10px">Add task</button>'+
+  '</section>'+
+  '<h3>Subjects</h3>'+
+  '<section class="card list">'+subjRows+
+    '<div class="row2 top"><input class="field" id="sName" placeholder="New subject" style="margin:0"><button class="btn" data-act="addSubj">Add</button></div>'+
+  '</section>'+
+  '<h3>Goals</h3>'+
+  '<section class="card">'+
+    '<label class="label">Daily study target (minutes)</label>'+
+    '<input class="field" type="number" min="0" value="'+settings.target+'" data-chg="target">'+
+    '<label class="label">Exam date</label>'+
+    '<input class="field" type="date" value="'+(settings.exam||'')+'" data-chg="exam">'+
+  '</section>'+
+  '<h3>Pomodoro</h3>'+
+  '<section class="card">'+
+    '<div class="row2"><div style="flex:1"><label class="label">Focus (minutes)</label><input class="field" type="number" min="1" max="120" value="'+settings.focus+'" data-chg="focus" style="margin:0"></div>'+
+    '<div style="flex:1"><label class="label">Break (minutes)</label><input class="field" type="number" min="1" max="60" value="'+settings.brk+'" data-chg="brk" style="margin:0"></div></div>'+
+  '</section>'+
+  '<h3>Reminder</h3>'+
+  '<section class="card">'+
+    '<div class="row"><span>Daily reminder</span><input type="checkbox" data-chg="remindOn" '+(settings.remindOn?'checked':'')+'></div>'+
+    '<label class="label" style="margin-top:10px">Time</label>'+
+    '<input class="field" type="time" value="'+settings.remindAt+'" data-chg="remindAt">'+
+    '<div class="muted small">Notifications appear while the app is open in your browser. Allow notifications when asked.</div>'+
+  '</section>'+
+  '<h3>Appearance</h3>'+
+  '<section class="card"><div class="seg">'+
+    '<button class="btn '+(settings.theme==='light'?'solid':'')+'" data-act="theme" data-v="light">Light</button>'+
+    '<button class="btn '+(settings.theme==='dark'?'solid':'')+'" data-act="theme" data-v="dark">Dark</button>'+
+  '</div></section>'+
+  '<h3>Data</h3>'+
+  '<section class="card"><div class="seg"><button class="btn" data-act="export">Export data (JSON)</button><button class="btn danger" data-act="eraseAll">Erase all data</button></div></section>';
+}
+
+/* ============ weekly report ============ */
+function buildReport(){
+  const today=sod(new Date());
+  const mon=addD(mondayOf(today), weekOffset*7);
+  const cols=weekDays(mon);
+  const a=dkey(cols[0]), b=dkey(cols[6]);
+  const past=cols.filter(d=>d.getTime()<=today.getTime());
+  const A=analyze(today);
+  const perTask=tasks.map(x=>{
+    const sched=past.filter(d=>tasksOn(d).some(y=>y.id===x.id));
+    return {name:x.name, sched:sched.length, done:sched.filter(d=>!!recOf(d)[x.id]).length};
+  });
+  const totalS=perTask.reduce((t,x)=>t+x.sched,0), totalD=perTask.reduce((t,x)=>t+x.done,0);
+  const strictN=past.filter(d=>!isFrozen(d) && isStrict(d)).length;
+  const frozen=cols.filter(d=>isFrozen(d)).length;
+  const study=studySecs(a,b), bySub=studyBySubject(a,b);
+  const weekMocks=mocks.filter(m=>m.date>=a && m.date<=b).sort((x,y)=>x.date<y.date?-1:1);
+  const breaks=A.breaks.filter(x=>x.date>=a && x.date<=b).length;
+  const syl=subjects.map(s=>{ const ch=syllabus[s]||[]; return {s, n:ch.filter(c=>c.done).length, t:ch.length}; });
+
+  const title='Weekly report · '+fmtShort(cols[0])+' – '+fmtShort(cols[6])+' '+cols[6].getFullYear();
+  const html=
+    '<h2>HT Study Tracker</h2><div>'+esc(title)+'</div>'+
+    '<h4>Summary</h4>'+
+    '<table><tr><th>Tasks completed</th><td>'+totalD+' of '+totalS+' ('+(totalS?Math.round(totalD/totalS*100):0)+'%)</td></tr>'+
+    '<tr><th>Strict days</th><td>'+strictN+'</td></tr>'+
+    '<tr><th>Streak freeze used</th><td>'+(frozen?'Yes':'No')+'</td></tr>'+
+    '<tr><th>Current streak</th><td>'+plural(A.cur,'day')+'</td></tr>'+
+    '<tr><th>Best streak (all time)</th><td>'+plural(A.best,'day')+'</td></tr>'+
+    '<tr><th>Breaks this week</th><td>'+breaks+'</td></tr>'+
+    '<tr><th>Total study time</th><td>'+fmtHM(study)+'</td></tr></table>'+
+    '<h4>Tasks</h4><table><tr><th>Task</th><th>Done</th></tr>'+
+      (perTask.length? perTask.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.done+' / '+x.sched+'</td></tr>').join('') : '<tr><td colspan="2">No tasks</td></tr>')+'</table>'+
+    '<h4>Study by subject</h4><table><tr><th>Subject</th><th>Time</th></tr>'+
+      (Object.keys(bySub).length? Object.entries(bySub).map(([s,v])=>'<tr><td>'+esc(s)+'</td><td>'+fmtHM(v)+'</td></tr>').join('') : '<tr><td colspan="2">No study logged</td></tr>')+'</table>'+
+    '<h4>Mock tests</h4><table><tr><th>Date</th><th>Subject</th><th>Test</th><th>Score</th></tr>'+
+      (weekMocks.length? weekMocks.map(m=>'<tr><td>'+esc(m.date)+'</td><td>'+esc(m.subject)+'</td><td>'+esc(m.name||'Mock')+'</td><td>'+esc(m.score)+' / '+esc(m.max)+' ('+Math.round(m.score/m.max*100)+'%)</td></tr>').join('') : '<tr><td colspan="4">No mock tests this week</td></tr>')+'</table>'+
+    '<h4>Syllabus progress</h4><table><tr><th>Subject</th><th>Chapters completed</th></tr>'+
+      (syl.length? syl.map(x=>'<tr><td>'+esc(x.s)+'</td><td>'+x.n+' of '+x.t+'</td></tr>').join('') : '<tr><td colspan="2">No subjects</td></tr>')+'</table>';
+  document.getElementById('printArea').innerHTML=html;
+  window.print();
+}
+
+/* ============ render & events ============ */
+function render(){
+  document.querySelectorAll('nav.tabbar button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  const v=document.getElementById('view');
+  if(tab==='today') v.innerHTML=viewToday();
+  else if(tab==='week') v.innerHTML=viewWeek();
+  else if(tab==='timer') v.innerHTML=viewTimer();
+  else if(tab==='progress') v.innerHTML=viewProgress();
+  else v.innerHTML=viewSettings();
+}
+
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', settings.theme==='dark'?'dark':'light');
+  document.querySelector('meta[name=theme-color]').setAttribute('content', settings.theme==='dark'?'#0e1014':'#ffffff');
+}
+
+function exportData(){
+  const data={exportedAt:new Date().toISOString(), settings, tasks, subjects, start, days, sessions, freezes, mocks, syllabus};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='ht-tracker-data.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Export ready');
+}
+
+function eraseAll(){
+  if(!confirm('Erase all tasks, history, sessions, mock tests, syllabus and settings? This cannot be undone.')) return;
+  ['settings','tasks','subjects','days','sessions','timer','start','freezes','mocks','syllabus','lastRemind'].forEach(k=>{ try{localStorage.removeItem('ht.'+k);}catch(e){} delete mem[k]; });
+  settings={...SETTINGS_DEFAULT}; tasks=[]; subjects=DEFAULT_SUBJECTS.slice(); days={}; sessions=[];
+  timer={...TIMER_DEFAULT}; start=null; freezes={}; mocks=[]; syllabus={};
+  applyTheme(); render(); toast('All data erased');
+}
+
+function act(name, el){
+  switch(name){
+    case 'tick': {
+      ensureStart();
+      const t=sod(new Date()), k=dkey(t);
+      const rec={...recOf(t)};
+      const id=el.dataset.id;
+      rec[id]=!rec[id];
+      days[k]=rec; wr('days', days);
+      if(rec[id] && isStrict(t)) toast('All tasks done. Strict streak continues.');
+      break;
+    }
+    case 'wk': {
+      const d=Number(el.dataset.d);
+      weekOffset = d===0 ? 0 : weekOffset+d;
+      break;
+    }
+    case 'useFreeze': {
+      const k=document.getElementById('frzDay').value;
+      const today=sod(new Date());
+      const mon=mondayOf(today);
+      if(kdate(k).getTime()<today.getTime()){ toast('Freezes can only be planned for today or later'); return; }
+      if(weekFreezeKeys(mon).length){ toast('Only one freeze per week'); return; }
+      ensureStart();
+      freezes[k]=true; wr('freezes', freezes);
+      toast('Streak freeze planned');
+      break;
+    }
+    case 'cancelFreeze': {
+      const k=el.dataset.k;
+      if(kdate(k).getTime()<=sod(new Date()).getTime()){ toast('Only future freezes can be cancelled'); return; }
+      delete freezes[k]; wr('freezes', freezes);
+      break;
+    }
+    case 'addTask': {
+      const name=(document.getElementById('tName').value||'').trim();
+      if(!name){ toast('Enter a task name'); return; }
+      tasks.push({id:uid(), name, days:[...newDays]});
+      wr('tasks', tasks); ensureStart();
+      newDays=[];
+      toast('Task added');
+      break;
+    }
+    case 'rmTask': {
+      const x=tasks.find(t=>t.id===el.dataset.id); if(!x) return;
+      if(!confirm('Remove "'+x.name+'"? Past records stay, but it stops counting.')) return;
+      tasks=tasks.filter(t=>t.id!==x.id); wr('tasks', tasks);
+      break;
+    }
+    case 'taskDay': {
+      const x=tasks.find(t=>t.id===el.dataset.id); if(!x) return;
+      const i=Number(el.dataset.i);
+      if(!x.days.length){ x.days=DAYS.map((_,k)=>k).filter(k=>k!==i); }
+      else { x.days = x.days.includes(i) ? x.days.filter(v=>v!==i) : [...x.days,i].sort(); }
+      wr('tasks', tasks);
+      break;
+    }
+    case 'newDay': {
+      const i=Number(el.dataset.i);
+      newDays = newDays.includes(i) ? newDays.filter(v=>v!==i) : [...newDays,i].sort();
+      break;
+    }
+    case 'addSubj': {
+      const s=(document.getElementById('sName').value||'').trim();
+      if(!s){ toast('Enter a subject name'); return; }
+      if(subjects.includes(s)){ toast('Subject already exists'); return; }
+      subjects.push(s); wr('subjects', subjects);
+      break;
+    }
+    case 'rmSubj': {
+      const i=Number(el.dataset.i);
+      if(!confirm('Remove subject "'+subjects[i]+'"? Past sessions keep their subject name.')) return;
+      subjects.splice(i,1); wr('subjects', subjects);
+      break;
+    }
+    case 'theme': {
+      settings.theme=el.dataset.v; wr('settings', settings); applyTheme();
+      break;
+    }
+    case 'tMode': {
+      if(timer.running || (timer.mode==='stop' && timerMs()>0)) return;
+      timer.mode=el.dataset.v; timer.phase='focus'; timer.remaining=0; timer.elapsed=0;
+      wr('timer', timer);
+      break;
+    }
+    case 'tToggle': {
+      if(!timer.subject) timer.subject = subjects[0] || 'General';
+      if(timer.mode==='pomo'){
+        if(timer.running){ timer.remaining=Math.max(0, timer.endAt-Date.now()); timer.running=false; }
+        else {
+          if(!timer.remaining) timer.remaining = (timer.phase==='focus'?settings.focus:settings.brk)*60000;
+          timer.endAt = Date.now()+timer.remaining; timer.running=true;
+        }
+      } else {
+        if(timer.running){ timer.elapsed += Date.now()-timer.startedAt; timer.running=false; }
+        else { timer.startedAt=Date.now(); timer.running=true; }
+      }
+      wr('timer', timer);
+      break;
+    }
+    case 'tStop': {
+      if(timer.mode==='pomo'){
+        if(timer.phase==='focus'){
+          const focusMs=settings.focus*60000;
+          const left = timer.running ? Math.max(0, timer.endAt-Date.now()) : (timer.remaining || focusMs);
+          const done = focusMs-left;
+          if(done>=60000) logSession(Math.round(done/1000), true);
+          else toast('Under one minute, not saved');
+        }
+        timer.running=false; timer.phase='focus'; timer.remaining=0; timer.endAt=0;
+      } else {
+        const total=timerMs();
+        if(total<=0) return;
+        if(total>=60000){ logSession(Math.round(total/1000), false); toast('Session saved'); }
+        else toast('Under one minute, not saved');
+        timer={...timer, running:false, startedAt:0, elapsed:0};
+      }
+      wr('timer', timer);
+      break;
+    }
+    case 'delSess': {
+      sessions=sessions.filter(s=>s.id!==el.dataset.id); wr('sessions', sessions);
+      break;
+    }
+    case 'addMock': {
+      const subj=document.getElementById('mSubj').value;
+      const name=(document.getElementById('mName').value||'').trim();
+      const score=Number(document.getElementById('mScore').value);
+      const max=Number(document.getElementById('mMax').value);
+      const date=document.getElementById('mDate').value || dkey(sod(new Date()));
+      if(!subj){ toast('Add a subject first'); return; }
+      if(document.getElementById('mScore').value==='' || isNaN(score) || score<0){ toast('Enter your score'); return; }
+      if(!(max>0)){ toast('Enter the maximum marks'); return; }
+      if(score>max){ toast('Score cannot be more than the maximum'); return; }
+      mocks.push({id:uid(), subject:subj, name, score, max, date});
+      wr('mocks', mocks);
+      chartSubj = subj;
+      toast('Mock test saved');
+      break;
+    }
+    case 'delMock': {
+      mocks=mocks.filter(m=>m.id!==el.dataset.id); wr('mocks', mocks);
+      break;
+    }
+    case 'chapAdd': {
+      const s=subjects[Number(el.dataset.s)]; if(!s) return;
+      const input=document.getElementById('ch'+el.dataset.s);
+      const name=(input && input.value || '').trim();
+      if(!name){ toast('Enter a chapter name'); return; }
+      syllabus[s]=syllabus[s]||[];
+      syllabus[s].push({id:uid(), name, done:false});
+      wr('syllabus', syllabus);
+      break;
+    }
+    case 'chapTick': {
+      const s=subjects[Number(el.dataset.s)]; if(!s) return;
+      const c=(syllabus[s]||[]).find(x=>x.id===el.dataset.id); if(!c) return;
+      c.done=!c.done; wr('syllabus', syllabus);
+      break;
+    }
+    case 'chapDel': {
+      const s=subjects[Number(el.dataset.s)]; if(!s) return;
+      syllabus[s]=(syllabus[s]||[]).filter(x=>x.id!==el.dataset.id); wr('syllabus', syllabus);
+      break;
+    }
+    case 'report': { buildReport(); return; }
+    case 'export': exportData(); return;
+    case 'eraseAll': eraseAll(); return;
+  }
+  render();
+}
+
+document.addEventListener('click', e=>{
+  const tabBtn=e.target.closest('nav.tabbar [data-tab], .btn[data-tab]');
+  if(tabBtn){ tab=tabBtn.dataset.tab; render(); window.scrollTo(0,0); return; }
+  const el=e.target.closest('[data-act]');
+  if(el) act(el.dataset.act, el);
+});
+
+document.addEventListener('change', e=>{
+  const el=e.target, c=el.dataset.chg;
+  if(!c) return;
+  if(c==='rename'){
+    const x=tasks.find(t=>t.id===el.dataset.id);
+    if(x){ const v=el.value.trim(); if(v){ x.name=v; wr('tasks', tasks); } else el.value=x.name; }
+  } else if(c==='target'){
+    settings.target=Math.max(0, Math.round(Number(el.value)||0)); wr('settings', settings);
+  } else if(c==='exam'){
+    settings.exam=el.value || ''; wr('settings', settings);
+  } else if(c==='focus'){
+    settings.focus=Math.min(120, Math.max(1, Math.round(Number(el.value)||25))); wr('settings', settings);
+    if(timer.mode==='pomo' && !timer.running && timer.phase==='focus') { timer.remaining=0; wr('timer', timer); }
+  } else if(c==='brk'){
+    settings.brk=Math.min(60, Math.max(1, Math.round(Number(el.value)||5))); wr('settings', settings);
+  } else if(c==='remindOn'){
+    settings.remindOn=el.checked; wr('settings', settings);
+    if(el.checked && 'Notification' in window && Notification.permission==='default') Notification.requestPermission();
+  } else if(c==='remindAt'){
+    settings.remindAt=el.value || '20:00'; wr('settings', settings);
+  } else if(c==='tSubj'){
+    if(!timer.running){ timer.subject=el.value; wr('timer', timer); }
+  } else if(c==='chartSubj'){
+    chartSubj=el.value;
+  }
+  render();
+});
+
+setInterval(()=>{
+  checkReminder();
+  if(timer.mode==='pomo' && timer.running){
+    if(pomoCheck() && tab==='timer') { render(); return; }
+  }
+  if(tab==='timer'){
+    const c=document.getElementById('clock');
+    if(c) c.textContent=fmtHMS(timerMs());
+  }
+}, 1000);
+
+/* ============ start ============ */
+applyTheme();
+pomoCheck();
+render();
+setTimeout(()=>document.getElementById('splash').classList.add('hide'), 900);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
